@@ -1,0 +1,48 @@
+
+.TH HSH 1 "December 2026" "Simple Shell" "User Commands"
+.SH NAME
+hsh \- a simple UNIX command interpreter
+.SH SYNOPSIS
+.B hsh
+.SH DESCRIPTION
+.B hsh
+is a simple UNIX command-line interpreter written in C.
+
+It is developed as part of the Holberton School Simple Shell project.
+
+The shell reads commands from standard input and executes supported
+commands according to the implemented project tasks.
+
+.SH USAGE
+Run the shell interactively:
+
+.B ./hsh
+
+Run the shell in non-interactive mode:
+
+.B echo "/bin/ls" | ./hsh
+
+.SH EXAMPLES
+Run an executable using its absolute path:
+
+.B /bin/ls
+
+Run a command from standard input:
+
+.B echo "/bin/ls" | ./hsh
+
+.SH COMPILATION
+Compile the shell with:
+
+.B gcc -Wall -Werror -Wextra -pedantic -std=gnu89 *.c -o hsh
+
+.SH FILES
+.B README.md
+Project documentation.
+
+.B AUTHORS
+List of contributors.
+
+.SH AUTHORS
+See the AUTHORS file.
+
