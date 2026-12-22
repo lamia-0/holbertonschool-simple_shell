@@ -73,6 +73,7 @@ int handle_line(char *line, char *shell_name, int number, int status)
 	return (status);
 }
 
+
 /**
  * main - Runs the simple UNIX shell
  * @argc: Argument count
@@ -83,6 +84,7 @@ int handle_line(char *line, char *shell_name, int number, int status)
 int main(int argc, char **argv)
 {
 	char *line = NULL;
+	char *command;
 	size_t length = 0;
 	ssize_t nread;
 	int status = 0, number = 0;
@@ -96,7 +98,12 @@ int main(int argc, char **argv)
 		if (nread == -1)
 			break;
 		number++;
-		status = handle_line(line, argv[0], number, status);
+		command = strtok(line, " \t\r\n");
+		if (command == NULL)
+			continue;
+		if (strcmp(command, "exit") == 0)
+			break;
+		status = handle_line(command, argv[0], number, status);
 	}
 	free(line);
 	return (status);
