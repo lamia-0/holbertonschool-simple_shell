@@ -61,6 +61,8 @@ int handle_line(char *line, char *shell_name, int number, int status)
 	if (count == 0)
 		return (status);
 	args[count] = NULL;
+	if (strcmp(args[0], "env") == 0)
+		return (print_environment());
 	path = find_command(args[0]);
 	if (path == NULL)
 	{
@@ -74,7 +76,7 @@ int handle_line(char *line, char *shell_name, int number, int status)
 }
 
 /**
- * is_exit_command - Checks if a line contains the exit built-in
+ * is_exit_command - Checks if a line contains exit
  * @line: Input command line
  *
  * Return: 1 if exit, otherwise 0

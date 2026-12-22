@@ -16,6 +16,7 @@ char *find_command(char *command);
 int execute_command(char *path, char **args, char *shell_name);
 int handle_line(char *line, char *shell_name, int number, int status);
 int is_exit_command(char *line);
+int print_environment(void);
 
 #endif /* MAIN_H */
 
