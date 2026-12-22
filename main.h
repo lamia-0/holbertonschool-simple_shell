@@ -9,7 +9,10 @@
 #include <sys/wait.h>
 #include <string.h>
 
-int execute_command(char *command, char *shell_name);
 extern char **environ;
+
+int execute_command(char **args, char *shell_name);
+int handle_line(char *line, char *shell_name);
+
 #endif /* MAIN_H */
 
