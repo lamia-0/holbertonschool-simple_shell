@@ -2,12 +2,12 @@
 #include "main.h"
 
 /**
- * execute_command - Executes a program in a child process
- * @path: Full path of the executable
- * @args: NULL-terminated array of arguments
+ * execute_command - Executes a command in a child process
+ * @path: Path of the executable
+ * @args: Array of command arguments
  * @shell_name: Name of the shell
  *
- * Return: Exit status of the executed command
+ * Return: Exit status of the command
  */
 int execute_command(char *path, char **args, char *shell_name)
 {
@@ -42,8 +42,8 @@ int execute_command(char *path, char **args, char *shell_name)
  * handle_line - Parses and executes a command line
  * @line: Input line
  * @shell_name: Name of the shell
- * @number: Input line number
- * @status: Previous command status
+ * @number: Line number
+ * @status: Previous exit status
  *
  * Return: Exit status of the command
  */
@@ -73,6 +73,26 @@ int handle_line(char *line, char *shell_name, int number, int status)
 	return (status);
 }
 
+/**
+ * is_exit_command - Checks if a line contains the exit built-in
+ * @line: Input command line
+ *
+ * Return: 1 if exit, otherwise 0
+ */
+int is_exit_command(char *line)
+{
+	while (*line == ' ' || *line == '\t')
+		line++;
+
+	if (strncmp(line, "exit", 4) != 0)
+		return (0);
+
+	line += 4;
+	while (*line == ' ' || *line == '\t' || *line == '\r')
+		line++;
+
+	return (*line == '\n' || *line == '\0');
+}
 
 /**
  * main - Runs the simple UNIX shell
@@ -84,7 +104,6 @@ int handle_line(char *line, char *shell_name, int number, int status)
 int main(int argc, char **argv)
 {
 	char *line = NULL;
-	char *command;
 	size_t length = 0;
 	ssize_t nread;
 	int status = 0, number = 0;
@@ -94,16 +113,16 @@ int main(int argc, char **argv)
 	{
 		if (isatty(STDIN_FILENO))
 			write(STDOUT_FILENO, "#cisfun$ ", 9);
+
 		nread = getline(&line, &length, stdin);
 		if (nread == -1)
 			break;
+
 		number++;
-		command = strtok(line, " \t\r\n");
-		if (command == NULL)
-			continue;
-		if (strcmp(command, "exit") == 0)
+		if (is_exit_command(line))
 			break;
-		status = handle_line(command, argv[0], number, status);
+
+		status = handle_line(line, argv[0], number, status);
 	}
 	free(line);
 	return (status);
