@@ -8,11 +8,13 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <string.h>
+#include <sys/stat.h>
 
 extern char **environ;
 
-int execute_command(char **args, char *shell_name);
-int handle_line(char *line, char *shell_name);
+char *find_command(char *command);
+int execute_command(char *path, char **args, char *shell_name);
+int handle_line(char *line, char *shell_name, int number, int status);
 
 #endif /* MAIN_H */
 

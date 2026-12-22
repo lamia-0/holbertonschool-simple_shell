@@ -3,11 +3,13 @@
 
 /**
  * execute_command - Executes a program in a child process
- * @args: NULL-terminated array of command arguments
- * @shell_name: Name of the shell for error messages
- * Return: Exit status of the executed program
+ * @path: Full path of the executable
+ * @args: NULL-terminated array of arguments
+ * @shell_name: Name of the shell
+ *
+ * Return: Exit status of the executed command
  */
-int execute_command(char **args, char *shell_name)
+int execute_command(char *path, char **args, char *shell_name)
 {
 	pid_t pid;
 	int status;
@@ -20,9 +22,9 @@ int execute_command(char **args, char *shell_name)
 	}
 	if (pid == 0)
 	{
-		execve(args[0], args, environ);
+		execve(path, args, environ);
 		perror(shell_name);
-		_exit(127);
+		_exit(126);
 	}
 	if (waitpid(pid, &status, 0) == -1)
 	{
@@ -31,19 +33,23 @@ int execute_command(char **args, char *shell_name)
 	}
 	if (WIFEXITED(status))
 		return (WEXITSTATUS(status));
-	return (128 + WTERMSIG(status));
+	if (WIFSIGNALED(status))
+		return (128 + WTERMSIG(status));
+	return (1);
 }
 
 /**
- * handle_line - Splits a command line and executes it
- * @line: Input line to process
- * @shell_name: Name of the shell for errors
- * Return: Command exit status, or 0 for empty input
+ * handle_line - Parses and executes a command line
+ * @line: Input line
+ * @shell_name: Name of the shell
+ * @number: Input line number
+ * @status: Previous command status
+ *
+ * Return: Exit status of the command
  */
-int handle_line(char *line, char *shell_name)
+int handle_line(char *line, char *shell_name, int number, int status)
 {
-	char *args[256];
-	char *token;
+	char *args[256], *token, *path;
 	int count = 0;
 
 	token = strtok(line, " \t\r\n");
@@ -53,23 +59,33 @@ int handle_line(char *line, char *shell_name)
 		token = strtok(NULL, " \t\r\n");
 	}
 	if (count == 0)
-		return (0);
+		return (status);
 	args[count] = NULL;
-	return (execute_command(args, shell_name));
+	path = find_command(args[0]);
+	if (path == NULL)
+	{
+		fprintf(stderr, "%s: %d: %s: not found\n",
+			shell_name, number, args[0]);
+		return (127);
+	}
+	status = execute_command(path, args, shell_name);
+	free(path);
+	return (status);
 }
 
 /**
- * main - Reads and executes commands until end of file
- * @argc: Number of command-line arguments
- * @argv: Command-line argument vector
- * Return: Exit status of the last executed command
+ * main - Runs the simple UNIX shell
+ * @argc: Argument count
+ * @argv: Argument vector
+ *
+ * Return: Exit status of the last command
  */
 int main(int argc, char **argv)
 {
 	char *line = NULL;
 	size_t length = 0;
 	ssize_t nread;
-	int status = 0;
+	int status = 0, number = 0;
 
 	(void)argc;
 	while (1)
@@ -79,7 +95,8 @@ int main(int argc, char **argv)
 		nread = getline(&line, &length, stdin);
 		if (nread == -1)
 			break;
-		status = handle_line(line, argv[0]);
+		number++;
+		status = handle_line(line, argv[0], number, status);
 	}
 	free(line);
 	return (status);
